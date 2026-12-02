@@ -3,11 +3,14 @@ package platform.qa.email.service;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.restassured.response.ValidatableResponse;
+import java.time.Instant;
+import java.util.List;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import platform.qa.email.entities.response.UserMail;
 import platform.qa.entities.Service;
 import platform.qa.entities.User;
 
@@ -137,6 +140,37 @@ class EmailServiceTest {
 
     assertNotNull(response);
     response.statusCode(200);
+  }
+
+  @Test
+  void testGetUserMailsSince_filtersOutOlderMails() {
+    Instant checkpoint = Instant.ofEpochMilli(2000);
+    mockWebServer.enqueue(
+        new MockResponse()
+            .setResponseCode(200)
+            .setBody(
+                "["
+                    + "{\"id\":\"old\",\"posix-millis\":1000},"
+                    + "{\"id\":\"new\",\"posix-millis\":3000}"
+                    + "]"));
+
+    List<UserMail> mails = emailServiceClient.getUserMailsSince("testuser", checkpoint);
+
+    assertEquals(1, mails.size());
+    assertEquals("new", mails.get(0).getId());
+  }
+
+  @Test
+  void testGetUserMailsSince_emptyWhenNothingNew() {
+    mockWebServer.enqueue(
+        new MockResponse()
+            .setResponseCode(200)
+            .setBody("[{\"id\":\"old\",\"posix-millis\":1000}]"));
+
+    List<UserMail> mails =
+        emailServiceClient.getUserMailsSince("testuser", Instant.ofEpochMilli(5000));
+
+    assertTrue(mails.isEmpty());
   }
 
   @Test

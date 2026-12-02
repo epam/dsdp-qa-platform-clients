@@ -23,6 +23,7 @@ import static org.mockito.Mockito.*;
 import io.restassured.http.ContentType;
 import io.restassured.response.ExtractableResponse;
 import io.restassured.specification.RequestSpecification;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
@@ -30,6 +31,8 @@ import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.MockWebServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,10 +43,13 @@ class RestClientImplTest {
   private static final String TEST_BASE_URL = "http://test-api.com";
   private static final String TEST_ACCESS_TOKEN = "test-token-123";
   private AutoCloseable closeable;
+  private MockWebServer mockWebServer;
 
   @BeforeEach
-  void setUp() {
+  void setUp() throws IOException {
     closeable = MockitoAnnotations.openMocks(this);
+    mockWebServer = new MockWebServer();
+    mockWebServer.start();
   }
 
   @AfterEach
@@ -51,6 +57,11 @@ class RestClientImplTest {
     if (closeable != null) {
       closeable.close();
     }
+    mockWebServer.shutdown();
+  }
+
+  private String mockBaseUrl() {
+    return "http://" + mockWebServer.getHostName() + ":" + mockWebServer.getPort();
   }
 
   @Test
@@ -404,24 +415,27 @@ class RestClientImplTest {
 
   @Test
   void testGetWithPathParams() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     Map<String, String> pathParams = new HashMap<>();
     pathParams.put("id", "123");
 
     assertThrows(
-        Exception.class, () -> client.get("/users/{id}", pathParams, TestEntity.class, 200));
+        AssertionError.class, () -> client.get("/users/{id}", pathParams, TestEntity.class, 200));
   }
 
   @Test
   void testGetWithNullPathParams() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
 
-    assertThrows(Exception.class, () -> client.get("/users", null, TestEntity.class, 200));
+    assertThrows(AssertionError.class, () -> client.get("/users", null, TestEntity.class, 200));
   }
 
   @Test
   void testPostWithBodyAndPathParams() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     TestEntity body = new TestEntity("test");
     Map<String, String> pathParams = new HashMap<>();
     pathParams.put("id", "123");
@@ -433,7 +447,8 @@ class RestClientImplTest {
 
   @Test
   void testPostWithNullBody() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     Map<String, String> pathParams = new HashMap<>();
     pathParams.put("id", "123");
 
@@ -444,7 +459,8 @@ class RestClientImplTest {
 
   @Test
   void testPostWithNullPathParams() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     TestEntity body = new TestEntity("test");
 
     assertThrows(
@@ -453,7 +469,8 @@ class RestClientImplTest {
 
   @Test
   void testPutWithBodyPathParamsAndHeaders() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     TestEntity body = new TestEntity("test");
     Map<String, String> pathParams = new HashMap<>();
     pathParams.put("id", "123");
@@ -467,7 +484,8 @@ class RestClientImplTest {
 
   @Test
   void testPutWithNullHeaders() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     TestEntity body = new TestEntity("test");
     Map<String, String> pathParams = new HashMap<>();
     pathParams.put("id", "123");
@@ -479,7 +497,8 @@ class RestClientImplTest {
 
   @Test
   void testPutWithNullPathParams() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     TestEntity body = new TestEntity("test");
     Map<String, String> headers = new HashMap<>();
     headers.put("X-Custom-Header", "value");
@@ -491,7 +510,8 @@ class RestClientImplTest {
 
   @Test
   void testDeleteWithHeaders() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     Map<String, String> headers = new HashMap<>();
     headers.put("X-Custom-Header", "value");
 
@@ -500,7 +520,8 @@ class RestClientImplTest {
 
   @Test
   void testDeleteWithNullHeaders() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
 
     assertThrows(AssertionError.class, () -> client.delete("/users/123", 204, null));
   }
@@ -546,7 +567,8 @@ class RestClientImplTest {
 
   @Test
   void testPostWithEmptyPathParams() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     TestEntity body = new TestEntity("test");
     Map<String, String> emptyParams = new HashMap<>();
 
@@ -557,7 +579,8 @@ class RestClientImplTest {
 
   @Test
   void testPutWithEmptyHeaders() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     TestEntity body = new TestEntity("test");
     Map<String, String> pathParams = new HashMap<>();
     pathParams.put("id", "123");
@@ -570,7 +593,8 @@ class RestClientImplTest {
 
   @Test
   void testDeleteWithEmptyHeaders() {
-    RestClientImpl client = new RestClientImpl(TEST_BASE_URL, TEST_ACCESS_TOKEN);
+    mockWebServer.enqueue(new MockResponse().setResponseCode(404));
+    RestClientImpl client = new RestClientImpl(mockBaseUrl(), TEST_ACCESS_TOKEN);
     Map<String, String> emptyHeaders = new HashMap<>();
 
     assertThrows(AssertionError.class, () -> client.delete("/users/123", 204, emptyHeaders));

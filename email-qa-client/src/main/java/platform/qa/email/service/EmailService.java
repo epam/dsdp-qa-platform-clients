@@ -22,7 +22,10 @@ import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
+import java.time.Instant;
+import java.util.List;
 import lombok.extern.log4j.Log4j2;
+import platform.qa.email.entities.response.UserMail;
 import platform.qa.entities.Service;
 
 /** Service to get mails, read or delete them */
@@ -41,6 +44,22 @@ public class EmailService {
   public ValidatableResponse getAllUserMails(String userName) {
     log.info("Get all user mails");
     return given().spec(requestSpec).when().get(email.getUrl() + API_PATH + userName).then();
+  }
+
+  /**
+   * Returns only the mails that arrived after the given checkpoint, without fetching the body of
+   * every mail in the mailbox. Use this instead of {@link #getAllUserMails} when checking for
+   * absence of a mail in a shared, ever-growing mailbox - it keeps the check cost proportional to
+   * the mails since the checkpoint, not to the whole mailbox history.
+   */
+  public List<UserMail> getUserMailsSince(String userName, Instant since) {
+    log.info("Get user mails since: {}", since);
+    List<UserMail> mails =
+        getAllUserMails(userName).extract().body().jsonPath().getList(".", UserMail.class);
+    return mails.stream()
+        .filter(mail -> mail.getPosixMillis() >= since.toEpochMilli())
+        .sorted()
+        .toList();
   }
 
   public ValidatableResponse getUserMailById(String userName, String mailId) {

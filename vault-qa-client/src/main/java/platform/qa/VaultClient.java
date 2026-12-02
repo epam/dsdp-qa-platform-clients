@@ -69,8 +69,7 @@ public class VaultClient {
      * @param secrets     - map with some data for pathSecrets:
      *                    Info: v2 or v1, data - additional elements will be automatically added to the context path
      *                    (vault-java-driver)
-     *                    Example secret "platform-integration/mdtu-ddm-edp-cicd-lowcode-dev-dev/mdtu-ddm-edp-cicd
-     *                    -lowcode-dev-dev"
+     *                    Example secret path: "platform-integration/example-environment/example-service"
      */
     public void createSecreteData(String pathSecrets, Map<String, Object> secrets) {
         LogicalResponse writeResponse;
