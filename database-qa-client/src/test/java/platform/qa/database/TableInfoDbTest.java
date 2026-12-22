@@ -1100,7 +1100,7 @@ public class TableInfoDbTest {
             .build();
     tableInfoDb.setWaitConfiguration(fastConfig);
 
-    // JdbcSession использует PreparedStatement, а не Statement
+    // JdbcSession uses PreparedStatement, not Statement
     when(mockConnection.prepareStatement(contains("SELECT * FROM test")))
         .thenReturn(mockPreparedStatement);
     when(mockPreparedStatement.executeQuery()).thenReturn(mockResultSet);

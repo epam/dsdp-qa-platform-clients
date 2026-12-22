@@ -313,18 +313,18 @@ public class RestApiClient extends BaseServiceClient {
   }
 
   public Response postSearchConditionNegative(IEntity payload, String url) {
-    log.info("POST SC negative до url: {}", SEARCH_ENDPOINT.concat("/") + url);
+    log.info("POST SC negative to url: {}", SEARCH_ENDPOINT.concat("/") + url);
     return waitFor(
         rs.contentType(ContentType.JSON).body(payload), Method.POST, SEARCH_ENDPOINT + url);
   }
 
   public Response post(String body, String url) {
-    log.info("POST до url: {}", url);
+    log.info("POST to url: {}", url);
     return waitFor(rs.contentType(ContentType.JSON).body(body), Method.POST, url);
   }
 
   public void put(String id, IEntity payload, String url) {
-    log.info("PUT with body as IEntity до url: {}", url + id);
+    log.info("PUT with body as IEntity to url: {}", url + id);
     var rp =
         waitFor(rs.contentType(ContentType.JSON).body(payload), Method.PUT, url + id)
             .then()

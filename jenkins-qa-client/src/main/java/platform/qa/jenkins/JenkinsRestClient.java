@@ -65,7 +65,7 @@ public class JenkinsRestClient extends JenkinsClient {
     @SneakyThrows
     public void startJobWithInputRequest(String jobFolder, String jobName, Map<String, String> params, Map<String,
             String> inputRequest) {
-        log.info("Запуск Jenkins job з ім'ям {} в папці {}, параметрами {} та користувацьким вибором {}", jobName,
+        log.info("Running Jenkins job named {} in folder {}, with parameters {} and user selection {}", jobName,
                 jobFolder, params, inputRequest);
         waitForJobToBeAvailable(jobFolder, jobName);
 

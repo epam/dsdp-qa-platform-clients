@@ -61,7 +61,7 @@ public class SoapClient extends BaseServiceClient {
     }
 
     public ResponseBodyExtractionOptions post(String payload, String url) {
-        log.info("POST до url: {} з тілом повідомлення {}", url, payload);
+        log.info("POST to url: {} with message body {}", url, payload);
         return waitFor(rs
                 .body(payload), Method.POST, url)
                 .then()

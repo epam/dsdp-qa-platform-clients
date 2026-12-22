@@ -65,7 +65,7 @@ class TektonClientHelperMockedTest {
     PipelineRunList list = new PipelineRunList();
     list.setItems(List.of(pr));
 
-    // цепочка mocks
+    // chain of mocks
     when(pipelineOps.inNamespace("test-ns")).thenReturn(pipelineNN);
     when(pipelineNN.list()).thenReturn(list);
 

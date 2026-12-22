@@ -335,7 +335,7 @@ public class TektonClientHelper {
         pipelinesToAbort.stream()
             .map(pipelineRun -> pipelineRun.getMetadata().getName())
             .collect(Collectors.toList());
-    log.info("Отримання списку пайплайнів для зупинки '{}'", pipelineNamesToAbort);
+    log.info("Getting list of pipelines to abort '{}'", pipelineNamesToAbort);
 
     pipelinesToAbort.forEach(
         pipelineRun -> {
@@ -353,7 +353,7 @@ public class TektonClientHelper {
                 .inNamespace(namespace)
                 .withName(pipelineRun.getMetadata().getName())
                 .patch(updatedPipelineRun);
-            log.info("Пайплайн '{}' успішно зупинений", pipelineRun.getMetadata().getName());
+            log.info("Pipeline '{}' stopped successfully", pipelineRun.getMetadata().getName());
           } catch (KubernetesClientException e) {
             log.error(
                 "Failed to abort pipeline '{}': {}",

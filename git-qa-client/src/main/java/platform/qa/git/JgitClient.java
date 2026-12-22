@@ -195,7 +195,7 @@ public class JgitClient {
   }
 
   public List getFilesFromFolder(String folder) {
-    log.info("Отримання переліку файлів у заданій директорії та головному репозитарії Дати");
+    log.info("Getting list of files in the given directory and in the main 'registry-regulations' repository");
     Git git = cloneRepoLocally(gerritToUploadData, TARGET);
     git.close();
     return Arrays.stream(Objects.requireNonNull(git.getRepository().getWorkTree().listFiles()))
@@ -205,7 +205,7 @@ public class JgitClient {
   }
 
   public List getRepositoryContent() {
-    log.info("Отримання переліку файлів у вказаній директорії");
+    log.info("Getting list of files in the specified directory");
     Git git = cloneRepoLocally(gerritToUploadData, TARGET);
     var array = git.getRepository().getWorkTree().listFiles();
     var list = Lists.newArrayList();

@@ -73,7 +73,7 @@ public class JenkinsClient {
 
     @SneakyThrows
     public long startJob(String jobName) {
-        log.info("Запуск Jenkins job-и за повернення її номеру {}", jobName);
+        log.info("Triggering Jenkins job and returning its number {}", jobName);
         waitForJobToBeAvailable(jobName);
 
         var build = server.getJob(jobName).build(
@@ -101,7 +101,7 @@ public class JenkinsClient {
 
     @SneakyThrows
     public long startJob(String jobName, HashMap<String, String> params) {
-        log.info("Запуск Jenkins job-и за повернення її номеру");
+        log.info("Triggering Jenkins job and returning its number");
         waitForJobToBeAvailable(jobName);
 
         try {
@@ -135,7 +135,7 @@ public class JenkinsClient {
 
 
     public void waitForJobToBeAvailable(String jobName) {
-        log.info("Перевірка наявності та очікування Jenkins job-и: {}", jobName);
+        log.info("Checking existence of and waiting for Jenkins job: {}", jobName);
         await()
                 .pollInterval(waitConfiguration.getPoolIntervalTimeout(), waitConfiguration.getPoolIntervalTimeUnit())
                 .pollInSameThread()
@@ -146,7 +146,7 @@ public class JenkinsClient {
     }
 
     public void waitForJobToBeAvailable(String folderName, String jobName) {
-        log.info(new ParameterizedMessage("Перевірка наявності та очікування Jenkins job-и: {} в папці: {}", jobName,
+        log.info(new ParameterizedMessage("Checking existence of and waiting for Jenkins job: {} in folder: {}", jobName,
                 folderName));
         await()
                 .pollInterval(waitConfiguration.getPoolIntervalTimeout(), waitConfiguration.getPoolIntervalTimeUnit())
@@ -159,14 +159,14 @@ public class JenkinsClient {
 
     @SneakyThrows
     public boolean isJobPresent(String jobName) {
-        log.info("Первірка наявності Jenkins job-и {}", jobName);
+        log.info("Checking existence of Jenkins job {}", jobName);
         Set<String> jobs = server.getJobs().keySet();
         return jobs.contains(jobName);
     }
 
     @SneakyThrows
     public boolean isJobPresent(String folderName, String jobName) {
-        log.info("Первірка наявності Jenkins job-и {}", jobName);
+        log.info("Checking existence of Jenkins job {}", jobName);
         var job = server.getJob(folderName);
         assertNotNull(job);
         Optional<FolderJob> folder = server.getFolderJob(job);
@@ -176,7 +176,7 @@ public class JenkinsClient {
 
     @SneakyThrows
     public void waitJobCompletion(String jobName, long buildId) {
-        log.info("Очікування завершення роботи Jenkins job {} для збірки {}", jobName, buildId);
+        log.info("Waiting for Jenkins job {} to finish for build {}", jobName, buildId);
         log.info("Job started: {}", jobName);
 
         await()
@@ -199,7 +199,7 @@ public class JenkinsClient {
 
     @SneakyThrows
     public long startJob(String folderName, String jobName, HashMap<String, String> params) {
-        log.info("Запуск Jenkins job-и з папки та повернення її номеру");
+        log.info("Triggering Jenkins job from folder and returning its number");
         try {
 
             var build = getJobInFolder(folderName, jobName).build(params);
@@ -248,7 +248,7 @@ public class JenkinsClient {
     }
 
     public long startJobInFolder(String folderName, String jobName, HashMap<String, String> params) {
-        log.info("Запуск Jenkins job-и {} з папки {} та повернення її номеру", jobName, folderName);
+        log.info("Triggering Jenkins job {} from folder {} and returning its number", jobName, folderName);
         try {
 
             var job = server.getJob(folderName);
@@ -283,7 +283,7 @@ public class JenkinsClient {
 
     @SneakyThrows
     public void waitJobCompletion(String folderName, String jobName, int buildId) {
-        log.info("Очікування завершення роботи Jenkins job у директорії {}, назва job {},номер збірки {}", folderName,
+        log.info("Waiting for Jenkins job to finish in directory {}, job name {}, build number {}", folderName,
                 jobName, buildId);
         log.info("Job started: {}", jobName);
         AtomicReference<Build> buildResult = new AtomicReference<>();
@@ -312,13 +312,13 @@ public class JenkinsClient {
 
     @SneakyThrows
     public String getJobUrlByBuildNumber(String jobName, long buildNumber) {
-        log.info("Отримання URL до jenkins job за {} та {}", jobName, buildNumber);
+        log.info("Getting URL of jenkins job by {} and {}", jobName, buildNumber);
         return server.getJob(jobName).getBuildByNumber((int) buildNumber).getUrl() + "artifact/excerpt.pdf";
     }
 
     @SneakyThrows
     public String getJobUrlByBuildNumber(String folderName, String jobName, long buildNumber) {
-        log.info("Отримання URL до jenkins job у папці {} за {} та {}", folderName, jobName, buildNumber);
+        log.info("Getting URL of jenkins job in folder {} by {} and {}", folderName, jobName, buildNumber);
         var job = server.getJob(folderName);
         assertNotNull(job);
         Optional<FolderJob> folder = server.getFolderJob(job);
@@ -329,7 +329,7 @@ public class JenkinsClient {
 
     @SneakyThrows
     public void waitLastJobCompletion(String folderName, String jobName) {
-        log.info("Очікування завершення роботи Jenkins job у директорії: {}, назва: {}", folderName, jobName);
+        log.info("Waiting for Jenkins job to finish in directory: {}, name: {}", folderName, jobName);
         log.info("Job started: {}", jobName);
         AtomicReference<Build> buildResult = new AtomicReference<>();
 
